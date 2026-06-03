@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC 204 · Whose Lens? — A Chapter 5 Theory Application Game</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --bg2:#F7F5EF; --bg3:#F1EEE5;
+    --ink:#1F2D1F; --ink2:#6B6B6B;
+    --forest:#2C5F2D; --plum:#7A4F9E;
+    --red:#A32D2D; --green:#3B6D11; --blue:#1368CE; --gold:#854F0B; --sand:#D89E00;
+    --serif:'Cormorant Garamond',Georgia,serif; --sans:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    --border:rgba(44,95,45,0.18); --border2:rgba(44,95,45,0.32);
+    --t-me:#A32D2D; --t-to:#854F0B; --t-du:#3B6D11; --t-si:#1368CE; --t-we:#7A4F9E; --t-ga:#2C5F2D;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:linear-gradient(135deg,#F5F1E6 0%,#EEEAE0 100%);min-height:100vh;padding:24px 16px;color:var(--ink);}
+  .container{max-width:980px;margin:0 auto;}
+  .head{text-align:center;margin-bottom:18px;}
+  .head h1{font-family:var(--serif);font-size:32px;font-weight:500;color:var(--forest);margin:0;}
+  .head p{font-size:13px;color:var(--ink2);font-style:italic;margin:6px 0 0;}
+  .panel{background:var(--bg);border:0.5px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 2px 16px rgba(44,95,45,0.06);}
+  .hidden{display:none !important;}
+
+  /* Landing */
+  .landing-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0;}
+  .theorist-mini{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;}
+  .theorist-mini h4{margin:0 0 4px;font-family:var(--serif);font-size:14px;color:var(--forest);font-weight:500;}
+  .theorist-mini .dates{font-size:10px;color:var(--ink2);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;}
+  @media (max-width:760px){.landing-grid{grid-template-columns:1fr 1fr;}}
+
+  /* Scene */
+  .progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .progress .label{font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:0.05em;}
+  .progress .pbar{flex:1;height:5px;background:#E5DFCC;border-radius:100px;margin:0 14px;overflow:hidden;}
+  .progress .pfill{height:100%;background:var(--forest);transition:width 0.5s;}
+  .scene-img{aspect-ratio:16/7;background:linear-gradient(135deg,#3a4a3a,#4a3a4a);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:54px;margin-bottom:12px;letter-spacing:6px;text-shadow:0 2px 12px rgba(0,0,0,0.4);}
+  .scene-title{font-family:var(--serif);font-size:22px;color:var(--forest);margin:0 0 4px;}
+  .scene-sub{font-size:11px;color:var(--ink2);font-style:italic;margin:0 0 8px;}
+  .scene-desc{background:var(--bg2);border-left:3px solid var(--gold);border-radius:6px;padding:10px 13px;font-size:14px;line-height:1.6;margin:8px 0 12px;}
+  .scene-prompt{font-size:13px;color:var(--ink);margin:10px 0 8px;font-weight:600;}
+
+  /* Theorist buttons */
+  .lens-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 12px;}
+  .lens-btn{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:11px 12px;cursor:pointer;transition:all 0.15s;text-align:left;font-family:inherit;color:var(--ink);}
+  .lens-btn:hover{background:var(--bg2);}
+  .lens-btn.picked{border-width:2px;font-weight:600;}
+  .lens-btn[data-t="0"]{border-left:4px solid var(--t-me);}
+  .lens-btn[data-t="0"].picked{background:#FCEBEB;border-color:var(--t-me);}
+  .lens-btn[data-t="1"]{border-left:4px solid var(--t-to);}
+  .lens-btn[data-t="1"].picked{background:#FAEEDA;border-color:var(--t-to);}
+  .lens-btn[data-t="2"]{border-left:4px solid var(--t-du);}
+  .lens-btn[data-t="2"].picked{background:#EAF3DE;border-color:var(--t-du);}
+  .lens-btn[data-t="3"]{border-left:4px solid var(--t-si);}
+  .lens-btn[data-t="3"].picked{background:#E6F1FB;border-color:var(--t-si);}
+  .lens-btn[data-t="4"]{border-left:4px solid var(--t-we);}
+  .lens-btn[data-t="4"].picked{background:#F3EAF7;border-color:var(--t-we);}
+  .lens-btn[data-t="5"]{border-left:4px solid var(--t-ga);}
+  .lens-btn[data-t="5"].picked{background:#EAF3DE;border-color:var(--t-ga);}
+  .lens-btn .name{font-size:13px;font-weight:600;margin-bottom:2px;}
+  .lens-btn .hook{font-size:11px;color:var(--ink2);line-height:1.4;}
+  @media (max-width:780px){.lens-grid{grid-template-columns:1fr 1fr;}}
+
+  /* Reveal */
+  .reveal{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border2);display:none;}
+  .reveal.show{display:block;}
+  .reveal h3{font-family:var(--serif);font-size:16px;color:var(--forest);margin:0 0 8px;font-weight:500;}
+  .lens-quotes{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .lens-quote{padding:9px 12px;border-radius:6px;font-size:12px;line-height:1.5;background:var(--bg2);border-left:3px solid var(--border2);}
+  .lens-quote.your-pick{background:#EAF3DE;border-left:3px solid var(--green);}
+  .lens-quote .name{font-weight:700;font-family:var(--serif);font-size:13px;display:block;margin-bottom:4px;color:var(--forest);}
+  .lens-quote .name .badge{display:inline-block;font-size:9px;text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:100px;background:var(--green);color:#fff;margin-left:6px;font-weight:700;}
+  .lens-quote.your-pick .name{color:#3B6D11;}
+  .nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:14px;}
+  .ghost{padding:8px 16px;background:transparent;color:var(--ink);border:0.5px solid var(--border2);border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;}
+  .ghost:hover{background:var(--bg2);}
+  .bigbtn{padding:11px 22px;background:var(--forest);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .bigbtn:hover{background:#234A24;}
+
+  /* End screen */
+  .end-result{padding:20px;background:var(--bg2);border-radius:12px;margin-bottom:14px;text-align:center;}
+  .end-result h2{font-family:var(--serif);font-size:26px;color:var(--forest);margin:0 0 6px;font-weight:500;}
+  .end-result .sub{font-size:13px;color:var(--ink2);font-style:italic;}
+  .end-tally{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0;}
+  .tally-cell{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px;text-align:center;}
+  .tally-cell .tn{font-family:var(--serif);font-size:11px;font-weight:600;color:var(--forest);margin-bottom:3px;}
+  .tally-cell .tv{font-size:18px;font-weight:700;color:var(--ink);}
+  .tally-cell.top{background:linear-gradient(135deg,#EAF3DE,#FAEEDA);border-color:var(--green);}
+  .end-diagnosis{padding:18px;background:#F3EAF7;border-left:4px solid var(--plum);border-radius:8px;margin:14px 0;font-size:13px;line-height:1.7;}
+  .end-diagnosis h3{font-family:var(--serif);font-size:19px;color:var(--plum);margin:0 0 8px;font-weight:500;}
+  .end-warning{padding:14px;background:#FAEEDA;border-left:4px solid var(--gold);border-radius:8px;font-size:12px;line-height:1.6;margin:10px 0;}
+  .end-warning strong{color:var(--gold);}
+  @media (max-width:780px){.end-tally{grid-template-columns:repeat(3,1fr);}.lens-quotes{grid-template-columns:1fr;}}
+
+  .footer{text-align:center;font-size:11px;color:var(--ink2);margin-top:18px;font-style:italic;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="head">
+<h1>Whose Lens?</h1>
+<p>SOC 204 · Chapter 5 simulation · 10 urban scenes · which theorist's lens explains each one best?</p>
+</div>
+
+<!-- ============= LANDING ============= -->
+<div id="landing" class="panel">
+<p style="font-size:14px;line-height:1.6;margin:0 0 10px;">You're a roving observer in 2026. Across ten urban scenes — Newark, NYC, Maplewood, Hoboken — you'll see something happen and choose which classical or modern theorist's <strong>lens</strong> best explains it. You'll then see what each one would have said. At the end, you'll find out whose worldview yours lines up with most — and what that costs you.</p>
+<h3 style="font-family:var(--serif);font-size:18px;color:var(--forest);margin:14px 0 6px;font-weight:500;">Your six lenses</h3>
+<div class="landing-grid">
+  <div class="theorist-mini" style="border-left:3px solid var(--t-me);"><h4>Marx &amp; Engels</h4><div class="dates">1818–1895 · London</div>The lens of capitalism &amp; conflict. The economic structure explains everything else.</div>
+  <div class="theorist-mini" style="border-left:3px solid var(--t-to);"><h4>Ferdinand Tönnies</h4><div class="dates">1855–1936 · Germany</div>The lens of lost community. Gesellschaft has displaced gemeinschaft. The city is a loss.</div>
+  <div class="theorist-mini" style="border-left:3px solid var(--t-du);"><h4>Emile Durkheim</h4><div class="dates">1858–1917 · France</div>The lens of organic solidarity. The city's division of labor creates a new, mutually-dependent cohesion.</div>
+  <div class="theorist-mini" style="border-left:3px solid var(--t-si);"><h4>Georg Simmel</h4><div class="dates">1858–1918 · Berlin</div>The lens of sensory overload. The urbanite develops a blasé attitude to survive.</div>
+  <div class="theorist-mini" style="border-left:3px solid var(--t-we);"><h4>Louis Wirth</h4><div class="dates">1897–1952 · Chicago</div>The lens of "urbanism as a way of life." Size + density + heterogeneity produce impersonal, segmental ties.</div>
+  <div class="theorist-mini" style="border-left:3px solid var(--t-ga);"><h4>Herbert Gans</h4><div class="dates">b. 1927 · NYC</div>The lens of the urban mosaic. Cities have many lifestyles — cosmopolites, ethnic villagers, the unmarried/childless, the trapped.</div>
+</div>
+<p style="font-size:12px;color:var(--ink2);font-style:italic;margin-top:14px;">Note: there is rarely ONE correct lens. Multiple theorists could explain most scenes. Pick the one you find <em>most</em> illuminating. Take 1–2 minutes per scene.</p>
+<button class="bigbtn" onclick="start()">Begin the walk</button>
+</div>
+
+<!-- ============= SCENE ============= -->
+<div id="scene" class="panel hidden">
+  <div class="progress">
+    <span class="label" id="prog-label">Scene 1 of 10</span>
+    <div class="pbar"><div class="pfill" id="prog-fill" style="width:10%"></div></div>
+    <button class="ghost" onclick="goLanding()">↺ Restart</button>
+  </div>
+  <div class="scene-img" id="s-img">🏙️</div>
+  <h2 class="scene-title" id="s-title"></h2>
+  <p class="scene-sub" id="s-sub"></p>
+  <div class="scene-desc" id="s-desc"></div>
+  <p class="scene-prompt">Which theorist's lens best explains what you're seeing here?</p>
+  <div class="lens-grid" id="s-lenses"></div>
+  <div class="reveal" id="s-reveal">
+    <h3>What each lens would say</h3>
+    <div class="lens-quotes" id="s-quotes"></div>
+    <div class="nav-btns">
+      <button class="ghost" onclick="prevScene()" id="btn-prev">← Previous scene</button>
+      <button class="bigbtn" onclick="nextScene()" id="btn-next">Next scene →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============= END ============= -->
+<div id="end" class="panel hidden">
+  <div class="end-result">
+    <h2 id="end-title">Your urban worldview</h2>
+    <div class="sub">Based on 10 lens choices</div>
+  </div>
+  <h3 style="font-family:var(--serif);font-size:16px;color:var(--forest);margin:0 0 6px;font-weight:500;">Your tally</h3>
+  <div class="end-tally" id="end-tally"></div>
+  <div class="end-diagnosis" id="end-diag"></div>
+  <div class="end-warning" id="end-warn"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+    <button class="ghost" onclick="goLanding()">↺ Start over</button>
+    <button class="ghost" onclick="window.print()">⎙ Print/save your run</button>
+  </div>
+</div>
+
+<p class="footer">SOC 204 Urban Sociology · Summer I 2026 · Essex County College · Theorist views as presented in Macionis &amp; Parrillo, Cities and Urban Life (8th ed., Ch. 5). Scenes are composites drawn from real North Jersey and NYC contexts. No single "right answer" exists — the point is to learn what each lens reveals AND hides.</p>
+
+<script>
+// Theorist names + colors
+const THEORISTS = [
+  {n:'Marx &amp; Engels', hook:'Capitalism &amp; conflict explain it', color:'var(--t-me)'},
+  {n:'Tönnies', hook:'Gemeinschaft is lost', color:'var(--t-to)'},
+  {n:'Durkheim', hook:'Organic solidarity is forming', color:'var(--t-du)'},
+  {n:'Simmel', hook:'Sensory overload &amp; the blasé attitude', color:'var(--t-si)'},
+  {n:'Wirth', hook:'Urbanism as a way of life', color:'var(--t-we)'},
+  {n:'Gans', hook:'It depends — the urban mosaic', color:'var(--t-ga)'}
+];
+
+// 10 scenes with what each theorist would say
+const SCENES = [
+  {
+    emoji:'🚇',
+    title:'8:14 AM, NYC subway',
+    sub:'L train, Bedford Ave to 6th Ave',
+    desc:'The car is packed to standing. Every face is angled into a phone. Nobody speaks. A young man\'s elbow brushes a woman\'s coat; he pulls back. She doesn\'t look up. A busker plays guitar at the next stop; not one rider drops a coin. Nobody makes eye contact.',
+    quotes:[
+      'This is the capitalist commute — labor flowing to its point of extraction. The silent car is the proletariat in transit, atomized by the very system that requires it.',
+      'A perfect picture of gesellschaft. None of these riders share a "we." They share an inch of space and nothing else. This is the loss of community in concentrated form.',
+      'An everyday miracle of organic solidarity: hundreds of strangers, each going to a different job, mutually dependent on a transit system that ties them together. They don\'t need to know each other — they just need the system to work.',
+      'My favorite scene. The blasé attitude in pure form. The brushed elbow, the un-noticed busker — the urbanite\'s protective reserve. Without it, the mind would shatter.',
+      'Size and density at work. The riders are heterogeneous strangers in a dense permanent settlement — their relations have become impersonal, superficial, segmental. Exactly as my theory predicts.',
+      'A fragment of urban life — but not THE urban life. Some of these riders are cosmopolites en route to startups, some are ethnic villagers going to community centers, some are trapped in long commutes from cheap housing. One subway car, four lifestyles.'
+    ]
+  },
+  {
+    emoji:'🍝',
+    title:'Sunday block party · Bensonhurst, Brooklyn',
+    sub:'67th Street between 11th &amp; 12th',
+    desc:'Folding tables run the length of the block. A grandmother in an apron carries a tray of meatballs to a neighbor she\'s known since 1971. Kids run from yard to yard. Someone\'s uncle is grilling sausage. Three generations of one family arrive — and three of another. The DJ plays Italian songs and Brooklyn freestyle from the late \'80s.',
+    quotes:[
+      'A nostalgic exception that proves the rule. These workers, when not exploited at the plant, retreat into ethnic enclaves that ease but do not change their condition under capital.',
+      'Gemeinschaft! Inside the heart of the gesellschaft city! This is exactly what I feared we\'d lost — and look, it survived in pockets. Family, neighborhood, tradition. "Things don\'t change much around here."',
+      'A community of likeness — mechanical solidarity in 2026. They share heritage, food, songs, sense of obligation. It works because everyone IS alike. Lovely. Limited.',
+      'Even here, the blasé creeps in. Notice the cousins on phones at the edge. Notice the teenagers gone after one hour. The metropolis is the magnet they will leave for.',
+      'A "natural area" of my theory — an ethnic district that emerged from density and sorting. Bensonhurst as a coherent Italian-American neighborhood is exactly what I described in 1938.',
+      'This is the "ethnic villager" lifestyle from my four-type typology. Living an inside-the-city village. It is real, it is sustaining, and it coexists with the cosmopolite world a subway ride away.'
+    ]
+  },
+  {
+    emoji:'💼',
+    title:'Trading floor · Goldman Sachs, 200 West Street',
+    sub:'Manhattan · 9:32 AM',
+    desc:'Three rows of screens. Yelling. A young woman in a navy suit closes a deal worth more than the neighborhood she grew up in. Two men her father\'s age coach her through the next call. Coffee, ties, glances at Bloomberg terminals. The bonus pool is the only common topic at lunch.',
+    quotes:[
+      'My case study. The dominant class extracting surplus value, organized in the symbolic center of capital. The "young woman" is being incorporated into the capitalist class through education and credentialing. Conflict between this floor and the cleaners who arrive at midnight is the engine of history.',
+      'Gesellschaft\'s temple. Each interaction is calculation. The "How are you?" is empty filler. The mentor relationships are utility. Even the bonus pool is a transactional bond.',
+      'A specialized organ of an organic body. These traders depend on truckers, factories, regulators, journalists. They are nothing without the division of labor that runs through them.',
+      'Pure rationality. The wristwatch civilization writ large. Money as the universal medium — "reducing all quality and particularity to mere quantity." The blasé attitude here isn\'t coping — it\'s a performance of competence.',
+      'The financial district is a textbook "natural area" — sorted by economic function. Heterogeneity at the citywide level; homogeneity at the workplace level. My three variables in action.',
+      'Cosmopolite lifestyle, top-tier. Mobile, rootless, sophisticated. The young woman could move to London, Tokyo, Singapore and find the same firm. Her village is not Bensonhurst — it is Davos.'
+    ]
+  },
+  {
+    emoji:'🥬',
+    title:'East Broadway · Chinatown',
+    sub:'Manhattan · Saturday 11 AM',
+    desc:'A grandmother stands at her stoop with crates of bok choy and bitter melon. A neighbor stops to chat in Toisanese. Behind them, a herbalist sells turtles. A grandson translates between his grandmother and a confused tourist. The whole block knows whose daughter just got into Stuyvesant.',
+    quotes:[
+      'An ethnic enclave under capitalism — sustaining mutual aid AS A SURVIVAL STRATEGY. The grandmother\'s informal economy exists because the formal economy excludes her.',
+      'Gemeinschaft preserved through language. The Toisanese conversation excludes the tourist and binds the neighbor — exactly what I described. Family and neighborhood are predominant; the wider gesellschaft fades.',
+      'Organic solidarity at the small scale — the grandmother depends on the herbalist depends on the grandson depends on the school. Mutual dependence in miniature.',
+      'Notice the grandson translating. He is two metropolises at once — Chinatown\'s gemeinschaft and the tourist\'s gesellschaft. The blasé attitude turns on and off in him by the sentence.',
+      'A textbook "natural area." Ethnic concentration emerging from density, attraction, and economic forces. The neighborhood does what my theory predicted in 1938.',
+      'My "ethnic villager" type, but in a Cantonese register. Notice the grandmother is NOT trapped — she chooses this life, and her grandson straddles cosmopolite and villager worlds. The mosaic.'
+    ]
+  },
+  {
+    emoji:'🛏️',
+    title:'Penn Station · 8:47 PM',
+    sub:'Manhattan · the 33rd Street entrance',
+    desc:'A thin man, maybe 50, slumps against a column, half-asleep. His hand-lettered sign asks for a sandwich. Hundreds of commuters pass within three feet of him in the next ten minutes. Two glance briefly. One drops a dollar. The rest are looking at their phones or the departure board. A transit cop walks by him without a word.',
+    quotes:[
+      'A predictable outcome of capitalism — surplus labor without value to extract is discarded onto the streets. The commuters\' indifference is not a moral failure; it is the rational response of workers trained that every minute has a price.',
+      'And this is where gesellschaft fails. In Grover\'s Corners, three people would already be helping him. Here, in pure society, his loneliness is structural. He is a stranger to all and to none.',
+      'Painful to admit, but organic solidarity has limits — he is not in the division of labor. He produces nothing the system needs. So the system\'s "moral foundation" doesn\'t reach him.',
+      'My most uncomfortable prediction in action. The blasé attitude, hardened. "An unconscious, quiet aversion, a mutual strangeness and repulsion." Some commuters even feel a flash of anger at him. Exactly as I warned.',
+      'The bystander effect at urban scale — diffusion of responsibility in a crowd. The commuters are not callous individuals; they are participants in a structure of unowned obligation. My theory predicts it.',
+      'Watch out — the commuters are NOT a monolith. The deprived/trapped lifestyle (my fourth type) is the man on the column. He is not "the city." He is one part of its mosaic, and his trap is poverty, not density.'
+    ]
+  },
+  {
+    emoji:'💃',
+    title:'House of Xtravaganza ball · Brooklyn',
+    sub:'Saturday night · 11 PM',
+    desc:'A converted Bushwick warehouse. Hundreds in attendance. Vogue Femme, Old Way, Runway. The MC calls categories; the floor explodes. Some attendees came from Miami, some from Bensonhurst, some from Detroit. Many traveled HOURS to be here. Mothers (in the house sense) hug their children. A young person whose family won\'t speak to them says: "this is my real family."',
+    quotes:[
+      'Communities of resistance arise within capitalism — the ball is a "small-scale utopia" carved out by people the system has discarded. It changes them; it does not change the system. Yet.',
+      'A new kind of gemeinschaft, chosen rather than inherited. "House mothers," "house children," genuine "we-ness." Perhaps I was wrong that the gesellschaft city couldn\'t produce community. Perhaps it just produces a different kind.',
+      'Organic solidarity at peak form — specialized roles (mother, child, judge, MC), mutual dependence, AND a deep moral foundation. The system Durkheim hoped for, played out in a Brooklyn warehouse.',
+      'The stimuli here are intense — sound, light, judgment, attention. But the blasé attitude is suspended. People are PRESENT. The mask drops. The city makes this possible by gathering the numbers.',
+      'My theory misses this. I assumed urbanism produced detachment. Cities can also produce intense subcultures with their own internal cohesion. I would have to revise.',
+      'My territory! Subcultural theory says the city\'s heterogeneity provides critical mass for unusual interests to form viable, intense communities. Ballroom IS the city giving birth to its own gemeinschaft.'
+    ]
+  },
+  {
+    emoji:'🎂',
+    title:'Maplewood backyard 50th birthday',
+    sub:'Essex County, NJ · Sunday afternoon',
+    desc:'A backyard. About 40 people. Most know each other from the kids\' soccer team six years ago, or from the block, or from temple, or from the Maplewoodian (the local listserv). The birthday person knows everyone there by first name. The grill is run by a neighbor who came over an hour early to help set up. People stay until 9 PM.',
+    quotes:[
+      'A bourgeois ritual — but with real bonds underneath. The class character is obvious (Maplewood is wealthy), but the cohesion is real.',
+      'Gemeinschaft in suburbia. The 30-mile commute to Manhattan ends here — and warmth begins. Note how distance from the city\'s gesellschaft has preserved this. The further from the city, the warmer the bonds.',
+      'A mechanical solidarity reborn in a suburban village. Note the kids\' soccer team — a basis of likeness around which bonds reformed. Cohesion does not require the medieval village; it requires shared experience.',
+      'The blasé attitude is off-duty here. These people came home to recover from the city. Maplewood is the necessary OTHER of the metropolis — where humans can be soft.',
+      'A "natural area" of the upper middle class. Maplewood\'s sorting (price + schools + transit access) produces homogeneity, and homogeneity produces this party.',
+      'A localite enclave in the metropolitan region. Compare this birthday party to the Goldman trading floor — same metro, opposite ends of my typology.'
+    ]
+  },
+  {
+    emoji:'🏚️',
+    title:'Newark · Bergen Street tower · 6:15 AM',
+    sub:'South Ward · weekday morning',
+    desc:'A single mother of two leaves her apartment in a public-housing high-rise. She takes a Lyft (no car, no nearby transit) to drop her 4-year-old at daycare, then catches a bus to her cleaning job at a hospital in Livingston. Her 9-year-old walks himself to the public school three blocks away. The hallway smells of mold. Her elevator has been broken for nine days.',
+    quotes:[
+      'Exhibit A. A working-class woman performing reproductive AND productive labor, in housing controlled by the state, transported by gig capital to her employer. The elevator has been broken because no one with power lives in this building.',
+      'A scene of gesellschaft at its most brutal. She has no neighborhood — only logistics. The mother is alone, even surrounded by neighbors. The chapter\'s warning embodied.',
+      'A failure of organic solidarity. The system she depends on does not depend on her enough to keep her elevator working. Where is the "moral foundation" the integration requires?',
+      'The blasé attitude protecting her — without it she would not survive the day. Notice how she barely registers the smell, the broken elevator, the crowded bus. Survival demands tuning out.',
+      'My theory describes her conditions but does not explain her — she is a heterogeneous urban resident in a dense, large settlement. Wirth describes the city, not what to DO about her.',
+      'My "deprived / trapped" type from the mosaic typology. She did not choose city life as a cosmopolite — she is here because the system has nowhere else for her. Don\'t conflate her with the trading-floor woman just because they share a borough.'
+    ]
+  },
+  {
+    emoji:'🥑',
+    title:'Hoboken brunch · 11 AM Sunday',
+    sub:'Washington Street · brownstone block',
+    desc:'Five 28-year-olds at a brunch spot. None grew up in Hoboken. Two work in finance, one in tech, one is a freelance designer, one in PR. They are debating which European city has the best two-week vacation. None plan to be in this apartment a year from now. They are warm with each other; none have plans for next Sunday.',
+    quotes:[
+      'The professional-managerial class at leisure. The lifestyle is the reward for their labor, and they reproduce themselves through it. Their mobility is a luxury denied to the Bergen Street mother.',
+      'They are perfect gesellschaft. There is no place where they belong. They will move next year — to Brooklyn, to Austin, to Lisbon. They do not know their neighbors. They are friendly but not bonded.',
+      'I see organic solidarity here — they depend on each other for connection that their work strips them of. Perhaps it is functional, even if it is shallow.',
+      'These are the children of the metropolis. Their rationality, mobility, even their warmth-with-detachment are textbook. They are city-shaped from birth.',
+      'My cosmopolites. Mobile, sophisticated, blasé about Hoboken because it is a stop along their trajectory. This is exactly the urbanism I theorized.',
+      'My #1 type — cosmopolites of the new generation. They chose the city for its variety; they will move when the variety calls them elsewhere. Real, valid, and not the whole story.'
+    ]
+  },
+  {
+    emoji:'🛒',
+    title:'A Walmart at 2 AM, Wayne, NJ',
+    sub:'Suburban outer city · weeknight',
+    desc:'An overlit store. Nine customers across forty thousand square feet. A teenager stocking shelves listens to music through one earbud. An elderly couple silently buy bread. A delivery driver scrolls his phone in line at self-checkout. The 24-hour Walmart is the most reliably populated public space in this town after dark.',
+    quotes:[
+      'The triumph of capital — public space replaced by corporate space. The suburbs have eliminated the agora and substituted Walmart. The teenager works the night shift because he must.',
+      'Where is gemeinschaft here? Even the village square has been outsourced. The elderly couple shop in silence because their actual community is asleep or has moved away.',
+      'There is no solidarity here, mechanical or organic. The space exists for transactions, not for people. Even my optimism wavers.',
+      'My most disquieting prediction: the blasé attitude in a setting where there is nothing to tune out. Just emptiness, screens, and fluorescent light. The city\'s defense mechanism with no city to defend against.',
+      'My theory doesn\'t fit. Wayne is not large, not dense, not heterogeneous. The suburb is NOT the city, and yet — its residents have inherited the urbanite\'s detachment without the urbanite\'s reasons for it.',
+      'A clear case where Wirth\'s assumption falls apart. Wayne residents are NOT cosmopolites; they have many of the lifestyles I described, but the SETTING does not produce them. Cause and effect break down.'
+    ]
+  }
+];
+
+let cur = 0;
+let picks = []; // length 10, each is theorist index 0-5
+
+function start(){
+  picks = [];
+  cur = 0;
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('end').classList.add('hidden');
+  document.getElementById('scene').classList.remove('hidden');
+  renderScene();
+  window.scrollTo(0,0);
+}
+
+function goLanding(){
+  document.getElementById('landing').classList.remove('hidden');
+  document.getElementById('end').classList.add('hidden');
+  document.getElementById('scene').classList.add('hidden');
+  window.scrollTo(0,0);
+}
+
+function renderScene(){
+  const s = SCENES[cur];
+  document.getElementById('prog-label').textContent = 'Scene ' + (cur+1) + ' of 10';
+  document.getElementById('prog-fill').style.width = ((cur+1)/10*100) + '%';
+  document.getElementById('s-img').textContent = s.emoji;
+  document.getElementById('s-title').textContent = s.title;
+  document.getElementById('s-sub').textContent = s.sub;
+  document.getElementById('s-desc').textContent = s.desc;
+  // Build lens buttons
+  const wrap = document.getElementById('s-lenses');
+  wrap.innerHTML = '';
+  THEORISTS.forEach((t,ti)=>{
+    const b = document.createElement('button');
+    b.className = 'lens-btn';
+    b.dataset.t = ti;
+    if(picks[cur]===ti) b.classList.add('picked');
+    b.innerHTML = '<div class="name">'+t.n+'</div><div class="hook">'+t.hook+'</div>';
+    b.onclick = function(){ pickLens(ti); };
+    wrap.appendChild(b);
+  });
+  // Reveal
+  if(picks[cur]!==undefined){
+    renderReveal();
+  } else {
+    document.getElementById('s-reveal').classList.remove('show');
+  }
+}
+
+function pickLens(ti){
+  picks[cur] = ti;
+  document.querySelectorAll('.lens-btn').forEach(el=>{
+    el.classList.toggle('picked', +el.dataset.t === ti);
+  });
+  renderReveal();
+}
+
+function renderReveal(){
+  const s = SCENES[cur];
+  const yourPick = picks[cur];
+  const wrap = document.getElementById('s-quotes');
+  wrap.innerHTML = '';
+  THEORISTS.forEach((t,ti)=>{
+    const div = document.createElement('div');
+    div.className = 'lens-quote' + (ti===yourPick?' your-pick':'');
+    const badge = ti===yourPick ? ' <span class="badge">your pick</span>' : '';
+    div.innerHTML = '<span class="name">'+t.n+':'+badge+'</span>'+s.quotes[ti];
+    wrap.appendChild(div);
+  });
+  document.getElementById('s-reveal').classList.add('show');
+  document.getElementById('btn-prev').disabled = (cur===0);
+  document.getElementById('btn-next').textContent = (cur===SCENES.length-1) ? 'See your urban worldview →' : 'Next scene →';
+}
+
+function nextScene(){
+  if(picks[cur]===undefined) return;
+  if(cur < SCENES.length-1){
+    cur++;
+    renderScene();
+    window.scrollTo(0,0);
+  } else {
+    showEnd();
+  }
+}
+
+function prevScene(){
+  if(cur > 0){
+    cur--;
+    renderScene();
+    window.scrollTo(0,0);
+  }
+}
+
+function showEnd(){
+  document.getElementById('scene').classList.add('hidden');
+  document.getElementById('end').classList.remove('hidden');
+  // Tally
+  const tally = [0,0,0,0,0,0];
+  picks.forEach(p=>{ if(p!==undefined) tally[p]++; });
+  const max = Math.max(...tally);
+  const top = tally.indexOf(max);
+  // Render tally cells
+  const tallyWrap = document.getElementById('end-tally');
+  tallyWrap.innerHTML = '';
+  THEORISTS.forEach((t,ti)=>{
+    const div = document.createElement('div');
+    div.className = 'tally-cell' + (ti===top?' top':'');
+    div.innerHTML = '<div class="tn">'+t.n+'</div><div class="tv">'+tally[ti]+'</div>';
+    tallyWrap.appendChild(div);
+  });
+  // Diagnosis
+  const D = [
+    {h:'The Critical Sociologist', body:'Your lens leans Marxist. You see <strong>power, class, and exploitation</strong> in every scene. This is a powerful, clear-eyed approach — Marx and Engels still shape urban political economy a century after their deaths. The limitation: a purely structural lens can miss the warmth in Bensonhurst, the chosen community of the ballroom, the meaning the trading-floor analyst draws from her job. Power is real. So is everything else.'},
+    {h:'The Romantic', body:'Your lens leans Tönnies. You see <strong>community lost and mourned</strong> everywhere. The Bensonhurst block party reads as a holdout. Penn Station reads as a tragedy. This is a deeply humane lens — and many people share it. The limitation: Tönnies\' "gemeinschaft" never existed as purely as he described, and his pessimism missed the new communities cities create — ballroom culture, queer chosen family, immigrant networks. Cities can build community; they just build different ones.'},
+    {h:'The Optimist', body:'Your lens leans Durkheim. You see <strong>organic solidarity</strong> — mutual dependence holding people together — even where it isn\'t obvious. This is the lens of public-health workers, urban planners, and sociologists who believe the city can work. The limitation: Durkheim assumes a moral foundation will form. Penn Station and the Bergen Street tower suggest it sometimes doesn\'t. Optimism needs a backup plan.'},
+    {h:'The Psychologist', body:'Your lens leans Simmel. You see <strong>sensory overload and the blasé attitude</strong> shaping urban life. You\'re especially good at reading the inner experience of the urbanite — the protective reserve, the rational detachment. The limitation: Simmel\'s lens is mostly individual. It misses the structural causes of why the trading-floor analyst earns 80× the Bergen Street mother. Don\'t mistake mental adaptation for the whole story.'},
+    {h:'The Classical Theorist', body:'Your lens leans Wirth. You believe the city has a <strong>distinctive way of life</strong> driven by size, density, and heterogeneity. The subway and the Walmart in Wayne both confirm your model. The limitation (and modern research backs this up): Wirth generalized too much. Many city dwellers don\'t experience "urbanism." Gans, Fischer, and 80 years of research argue that lifestyles vary inside the city more than across the city/town line.'},
+    {h:'The Pragmatist', body:'Your lens leans Gans. You see <strong>a mosaic</strong> — cosmopolites, ethnic villagers, the unmarried/childless, and the deprived/trapped — all living different lives in the same city. You\'re skeptical of one-size-fits-all theories. The strength: this lens stays close to lived experience. The limitation: by emphasizing variety, you can miss what the four lifestyles SHARE — they all live inside the same political economy, the same housing market, the same transit system. Don\'t lose sight of the structures all four mosaic tiles sit on.'}
+  ];
+  document.getElementById('end-title').innerHTML = 'Your urban worldview leans toward<br/>' + THEORISTS[top].n;
+  document.getElementById('end-diag').innerHTML = '<h3>' + D[top].h + '</h3>' + D[top].body;
+  // Warning if very concentrated
+  let warn = '';
+  if(max>=7){
+    warn = '<strong>Heads up:</strong> you used one lens for ' + max + ' out of 10 scenes. The chapter\'s final lesson is that <em>no single theory explains every city, every neighborhood, every life</em>. Try running the simulation again and force yourself to use a different lens for at least three scenes — what shifts?';
+  } else if(max>=5){
+    warn = '<strong>Solid range.</strong> You used ' + tally.filter(x=>x>0).length + ' different lenses across 10 scenes. That\'s the kind of multi-frame thinking the chapter\'s four-lesson takeaway asks for. Pay attention to which scenes pulled you toward each theorist — that pattern is YOUR mental model showing.';
+  } else {
+    warn = '<strong>Excellent range.</strong> You used ' + tally.filter(x=>x>0).length + ' different lenses, with no single lens dominating. You\'re thinking the way the chapter\'s final passage asks for: "no overarching theory of the city can explain urban life." Bring this multi-lens habit to the Final Presentation.';
+  }
+  document.getElementById('end-warn').innerHTML = warn;
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
